@@ -34,9 +34,9 @@ namespace WinampToSpotifyWeb.Tests
         }
 
         [Test]
-        public void GetAccessTokenAsync_ThrowsArgumentNullException_WhenCodeIsNull()
+        public async System.Threading.Tasks.Task GetAccessTokenAsync_ThrowsArgumentNullException_WhenCodeIsNull()
         {
-            Assert.ThrowsAsync<ArgumentNullException>(() => spotifyService.GetAccessTokenAsync(null));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => spotifyService.GetAccessTokenAsync(null));
         }
 
         [Test]
@@ -64,28 +64,28 @@ namespace WinampToSpotifyWeb.Tests
         }
 
         [Test]
-        public void ProcessFolder_ThrowsArgumentException_WhenFolderPathIsEmpty()
+        public async System.Threading.Tasks.Task ProcessFolder_ThrowsArgumentException_WhenFolderPathIsEmpty()
         {
-            Assert.ThrowsAsync<ArgumentException>(() => spotifyService.ProcessFolder("", "test-access-token"));
+            await Assert.ThrowsAsync<ArgumentException>(() => spotifyService.ProcessFolder("", "test-access-token"));
         }
 
         [Test]
-        public void ProcessFolder_ThrowsArgumentException_WhenAccessTokenIsEmpty()
+        public async System.Threading.Tasks.Task ProcessFolder_ThrowsArgumentException_WhenAccessTokenIsEmpty()
         {
-            Assert.ThrowsAsync<ArgumentException>(() => spotifyService.ProcessFolder("test-folderpath", ""));
+            await Assert.ThrowsAsync<ArgumentException>(() => spotifyService.ProcessFolder("test-folderpath", ""));
         }
 
         [Test]
         [Ignore("Ignore a test")]
-        public void ProcessFolder_ThrowsArgumentException_WhenFolderDoesNotContainMp3Files()
+        public async System.Threading.Tasks.Task ProcessFolder_ThrowsArgumentException_WhenFolderDoesNotContainMp3Files()
         {
             // Arrange
             var folderPath = "test-folderpath";
             Directory.CreateDirectory(folderPath);
 
             // Act & Assert
-            var ex = Assert.ThrowsAsync<ArgumentException>(() => spotifyService.ProcessFolder(folderPath, "test-access-token"));
-            Assert.Equals($"{folderPath} don't have any mp3 file", ex.Message);
+            var ex = await Assert.ThrowsAsync<ArgumentException>(() => spotifyService.ProcessFolder(folderPath, "test-access-token"));
+            Assert.Equals($"{folderPath} don't have any mp3 file", ex?.Message);
 
             // Cleanup
             Directory.Delete(folderPath);
