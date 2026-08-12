@@ -1,3 +1,5 @@
+
+
 # Winamp to Spotify Web Project Version
 Winamp to Spotify : Select your mp3 archieve folder and see the magic :)
 The aim of this side project is collecting mp3 filenames from harddisk and create Spotify Playlist based on selected folder. Blog post about this project is [WinamptoSpotify Blog Post](https://dev.to/atahanceylan/winamp-to-spotify-14jh)
@@ -14,7 +16,7 @@ After creating you will have ClientID and Client Secret values. After creating a
 By using https://developer.spotify.com/console/get-current-user/ link you can get your UserID of Spotify User ID.
 ![GettingUserId](WinamptoSpotifyWeb/Resources/getting_user_id.png)
 
-ClientID, SecretID and UserID should be placed in appsettings.json
+ClientID, SecretID and UserID should be placed in the `SpotifyApiDetails` section of `appsettings.json`:
 ![ConfigSettings](WinamptoSpotifyWeb/Resources/appsettings_config.PNG)
 You can run project by opening solution file(.sln) with Visual Studio or Rider
 ![Run Project](WinamptoSpotifyWeb/Resources/run_web.png)
