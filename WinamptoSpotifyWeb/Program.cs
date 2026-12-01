@@ -4,12 +4,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Serilog;
 using WinampToSpotifyWeb.Models;
 using WinampToSpotifyWeb.Services;
 using OpenTelemetry;
-using OpenTelemetryLib.Metrics;
 using OpenTelemetryLib;
+using Serilog;
 
 public partial class Program
 {
@@ -21,9 +20,13 @@ public partial class Program
             ApplicationName = typeof(Program).Assembly.FullName
         });
 
-        builder.Host.UseSerilog((hostContext, services, configuration) =>
+        builder.Services.AddSerilog((services, configuration) =>
         {
-            configuration.WriteTo.File("./logs.txt");
+            configuration
+                .MinimumLevel.Information()
+                .WriteTo.Console()
+                .WriteTo.File("./logs/log-.txt",
+                    rollingInterval: RollingInterval.Day);
         });
 
         builder.Logging.ClearProviders();

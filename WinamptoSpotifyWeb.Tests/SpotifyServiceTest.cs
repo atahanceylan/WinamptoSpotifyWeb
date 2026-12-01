@@ -1,7 +1,7 @@
+using Microsoft.Extensions.Logging;
 using Moq;
 using Moq.Protected;
 using Microsoft.Extensions.Options;
-using Serilog;
 using WinampToSpotifyWeb.Models;
 using WinampToSpotifyWeb.Services;
 
@@ -9,14 +9,14 @@ namespace WinampToSpotifyWeb.Tests
 {
     public class SpotifyServiceTest
     {
-        private Mock<ILogger> mockLogger;
+        private Mock<ILogger<SpotifyService>> mockLogger;
         private Mock<IOptions<SpotifyApiDetails>> mockSpotifyApiDetails;
         private SpotifyService spotifyService;
 
         [SetUp]
         public void Setup()
         {
-            mockLogger = new Mock<ILogger>();
+            mockLogger = new Mock<ILogger<SpotifyService>>();
             mockSpotifyApiDetails = new Mock<IOptions<SpotifyApiDetails>>();
             mockSpotifyApiDetails.Setup(x => x.Value).Returns(new SpotifyApiDetails
             {

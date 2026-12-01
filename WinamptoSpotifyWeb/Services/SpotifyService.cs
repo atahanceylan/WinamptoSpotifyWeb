@@ -1,5 +1,4 @@
-﻿using Serilog;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,6 +11,7 @@ using System.Threading.Tasks;
 using WinampToSpotifyWeb.Models;
 using Microsoft.AspNetCore.Http.Extensions;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using OpenTelemetryLib;
 
 namespace WinampToSpotifyWeb.Services
@@ -19,15 +19,15 @@ namespace WinampToSpotifyWeb.Services
     public class SpotifyService : ISpotifyService
     {
         private readonly SpotifyApiDetails SpotifyAPIDetails;
-        private readonly ILogger logger;
+        private readonly ILogger<SpotifyService> _logger;
         private PlaylistSummary _playlistSummary;
 
         public PlaylistSummary GetPlaylistSummary() => _playlistSummary ?? new PlaylistSummary();
 
 
-        public SpotifyService(ILogger logger, IOptions<SpotifyApiDetails> spotifyAPIDetails)
+        public SpotifyService(ILogger<SpotifyService> logger, IOptions<SpotifyApiDetails> spotifyAPIDetails)
         {
-            this.logger = logger;
+            _logger = logger;
             SpotifyAPIDetails = spotifyAPIDetails.Value;
         }
 
@@ -71,7 +71,7 @@ namespace WinampToSpotifyWeb.Services
                 string[] files = [.. mp3Files, .. flacFilesInfo];
                 if (files.Length <= 0)
                 {
-                    logger.Error($"{folderPath} don't have any audio file");
+                    _logger.LogError($"{folderPath} don't have any audio file");
                     throw new ArgumentException($"{folderPath} don't have any audio file");
                 }
             }
@@ -83,8 +83,8 @@ namespace WinampToSpotifyWeb.Services
             await AddTracksToPlaylistOnSpotify(processFolder);
             string addedTracks = String.Join(",", processFolder.TracksInfo.TrackName.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
-            logger.Information($"{processFolder.FilePath} is processed.");
-            logger.Information($"{artistAndOrAlbum} album created successfully.Tracks added: {addedTracks}");
+            _logger.LogInformation($"{processFolder.FilePath} is processed.");
+            _logger.LogInformation($"{artistAndOrAlbum} album created successfully.Tracks added: {addedTracks}");
 
             _playlistSummary =
              new PlaylistSummary
@@ -120,7 +120,7 @@ namespace WinampToSpotifyWeb.Services
                 var playlist = JsonSerializer.Deserialize<SpotifyJsonResponseWrapper.PlayList>(responseContent);
                 playlistId = playlist.id;
             }
-            logger.Information($"{folderOperation.ArtistAlbumName} created successfully");
+            _logger.LogInformation($"{folderOperation.ArtistAlbumName} created successfully");
             return playlistId;
         }
 
@@ -150,7 +150,7 @@ namespace WinampToSpotifyWeb.Services
                             if (tracks.items.Count > 0)
                             {
                                 trackInfoDict.TryAdd(tracks.items[0].uri, tracks.items[0].name);
-                                logger.Information($"Track {tracks.items[0].name} found.");
+                                _logger.LogInformation($"Track {tracks.items[0].name} found.");
                             }
                         }
                     }
@@ -187,7 +187,7 @@ namespace WinampToSpotifyWeb.Services
             }
             else
             {
-                logger.Error($"Cannot find any file in {path}");
+                _logger.LogError($"Cannot find any file in {path}");
                 throw new FileNotFoundException($"Cannot find any file in {path}");
             }
             return fileNames;
